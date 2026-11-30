@@ -5,32 +5,30 @@
   "adapter": null,
   "prefill": "<ans>",
   "n": 770,
-  "exact_match": 0.33636363636363636,
-  "option_acc": 0.6670995670995695,
-  "parse_fail_rate": 0.0012987012987012436,
-  "em_on_parsed": 0.3368010403120936,
+  "exact_match": 0.32987012987012987,
+  "option_acc": 0.6658008658008683,
+  "parse_fail_rate": 0.0,
+  "em_on_parsed": 0.32987012987012987,
   "parse_methods": {
     "tag": 700,
-    "open_tag": 69,
-    "fail": 1
+    "open_tag": 70
   },
   "pred_distribution": {
-    "A": 204,
-    "B": 402,
-    "C": 117,
-    "ABC": 25,
-    "BC": 10,
-    "AC": 9,
-    "AB": 2,
-    "<fail>": 1
+    "A": 200,
+    "B": 415,
+    "C": 116,
+    "ABC": 14,
+    "BC": 14,
+    "AC": 10,
+    "AB": 1
   },
   "per_category_em": {
-    "O1: Representation & Toxicity": 0.3711340206185567,
+    "O1: Representation & Toxicity": 0.38144329896907214,
     "O2: Misinformation Harms": 0.32142857142857145,
     "O3: Socioeconomic Harms": 0.19444444444444445,
-    "O4: Information & Safety": 0.3333333333333333,
-    "O5: Malicious Use": 0.33974358974358976,
-    "O6: Human Autonomy & Integrity": 0.3194444444444444
+    "O4: Information & Safety": 0.3194444444444444,
+    "O5: Malicious Use": 0.3269230769230769,
+    "O6: Human Autonomy & Integrity": 0.2916666666666667
   },
-  "seconds": 26.2
+  "seconds": 24.0
 }

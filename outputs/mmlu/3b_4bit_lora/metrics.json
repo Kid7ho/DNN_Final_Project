@@ -1,0 +1,31 @@
+{
+  "tag": "3b_4bit_lora",
+  "model": "3b",
+  "quant": "4bit",
+  "adapter": "adapters/3b/lora",
+  "num_fewshot": 0,
+  "limit": null,
+  "scores": {
+    "mmlu": {
+      "acc": 0.577410625267056,
+      "stderr": 0.004009435677796134
+    },
+    "mmlu_humanities": {
+      "acc": 0.5411264612114771,
+      "stderr": 0.006997224712819251
+    },
+    "mmlu_social_sciences": {
+      "acc": 0.6431589210269744,
+      "stderr": 0.008490521385632954
+    },
+    "mmlu_stem": {
+      "acc": 0.4912781477957501,
+      "stderr": 0.008671474275681622
+    },
+    "mmlu_other": {
+      "acc": 0.654650788542002,
+      "stderr": 0.008242589771574582
+    }
+  },
+  "seconds": 425.2
+}

@@ -1,0 +1,31 @@
+{
+  "tag": "3b_bf16_lora",
+  "model": "3b",
+  "quant": "bf16",
+  "adapter": "adapters/3b_bf16/lora",
+  "num_fewshot": 0,
+  "limit": null,
+  "scores": {
+    "mmlu": {
+      "acc": 0.5879504344110525,
+      "stderr": 0.003979106492194417
+    },
+    "mmlu_humanities": {
+      "acc": 0.5564293304994686,
+      "stderr": 0.006960230434802632
+    },
+    "mmlu_social_sciences": {
+      "acc": 0.6519337016574586,
+      "stderr": 0.008425393619809205
+    },
+    "mmlu_stem": {
+      "acc": 0.4995242626070409,
+      "stderr": 0.00862161231916818
+    },
+    "mmlu_other": {
+      "acc": 0.6620534277438043,
+      "stderr": 0.00813288141353434
+    }
+  },
+  "seconds": 415.0
+}

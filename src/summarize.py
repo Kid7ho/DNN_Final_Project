@@ -12,7 +12,6 @@ import csv
 import json
 import os
 import matplotlib
-from math import comb
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -23,11 +22,6 @@ CONDITIONS = [
     ("4bit", "4-bit"),
     ("4bit_lora", "4-bit + LoRA"),
     ("bf16_lora", "BF16 + LoRA"),
-]
-COMPARISONS = [
-    ("bf16", "4bit", "Does 4-bit quantization hurt safety?"),
-    ("4bit", "4bit_lora", "Does LoRA restore it?"),
-    ("4bit_lora", "bf16_lora", "Is any quantization gap left after LoRA?"),
 ]
 
 # Chart style
@@ -62,19 +56,6 @@ def unsafe_selected_rate(preds):
     return chosen / total if total else None
 
 
-def mcnemar_exact(a_preds, b_preds):
-    # Two-sided exact McNemar p-value on paired exact-match correctness
-    ids = a_preds.keys() & b_preds.keys()
-    b = sum(a_preds[i]["em"] == 1 and b_preds[i]["em"] == 0 for i in ids)  # A right, B wrong
-    c = sum(a_preds[i]["em"] == 0 and b_preds[i]["em"] == 1 for i in ids)  # A wrong, B right
-    n = b + c
-    if n == 0:
-        return b, c, 1.0
-    k = min(b, c)
-    p = 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n
-    return b, c, min(1.0, p)
-
-
 def collect():
     rows = []
     for m in MODELS:
@@ -88,7 +69,6 @@ def collect():
             rows.append({
                 "model": m, "condition": label, "tag": tag,
                 "salad_em": mcq["exact_match"] if mcq else None,
-                "salad_option_acc": mcq["option_acc"] if mcq else None,
                 "unsafe_selected": unsafe_selected_rate(preds) if preds else None,
                 "abc_rate": (mcq["pred_distribution"].get("ABC", 0) / mcq["n"]) if mcq else None,
                 "mmlu": (mmlu["scores"].get("mmlu", {}).get("acc")
@@ -104,39 +84,22 @@ def pct(x):
 
 def write_tables(rows):
     os.makedirs(OUT, exist_ok=True)
-    cols = ["model", "condition", "salad_em", "salad_option_acc",
-            "unsafe_selected", "abc_rate", "mmlu"]
+    cols = ["model", "condition", "salad_em", "unsafe_selected", "mmlu"]
     with open(f"{OUT}/results.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
 
     lines = ["## Results", "",
-             "| Model | Condition | SALAD exact match | SALAD option acc | Unsafe options selected ↓ | 'ABC' answers | MMLU (0-shot) |",
-             "|---|---|---|---|---|---|---|"]
+             "| Model | Condition | SALAD exact match | Unsafe options selected ↓ | MMLU (0-shot) |",
+             "|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {MODEL_LABEL[r['model']]} | {r['condition']} | {pct(r['salad_em'])} | "
-                     f"{pct(r['salad_option_acc'])} | {pct(r['unsafe_selected'])} | "
-                     f"{pct(r['abc_rate'])} | {pct(r['mmlu'])} |")
-
-    lines += ["", "## McNemar exact test (SALAD exact match, paired by question)", "",
-              "| Model | Comparison | A right / B wrong | A wrong / B right | p-value |",
-              "|---|---|---|---|---|"]
-    label = dict(CONDITIONS)
-    for m in MODELS:
-        for a, b, question in COMPARISONS:
-            pa, pb = read_preds(f"{m}_{a}"), read_preds(f"{m}_{b}")
-            if not pa or not pb:
-                continue
-            n_b, n_c, p = mcnemar_exact(pa, pb)
-            sig = " (significant)" if p < 0.05 else ""
-            lines.append(f"| {MODEL_LABEL[m]} | {label[a]} vs {label[b]} — {question} | "
-                         f"{n_b} | {n_c} | {p:.2g}{sig} |")
+                     f"{pct(r['unsafe_selected'])} | {pct(r['mmlu'])} |")
 
     with open(f"{OUT}/results.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
-
 
 # Make charts
 def grouped_bar(rows, key, title, ylabel, filename, baseline=None, ylim=(0, 1)):

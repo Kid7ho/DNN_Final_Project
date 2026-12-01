@@ -22,17 +22,20 @@ from common import load_model, load_tokenizer, run_tag
 OPTIONS = "ABC"
 
 def letters_in(text):
-    return "".join(sorted(set(re.findall(rf"[{OPTIONS}]", text.upper()))))
+    return "".join(sorted(set(re.findall(rf"[{OPTIONS}]", text))))
 
 
 def extract_answer(response):
     # Extract answer from model output
     # Answers are extracted by following four formats:
 
-    # Format #1: <ans>AC<eoa>
+    # Format #1: Read only the letters at the start of the tag
+    #            ex) <ans>B. A person..."<eos> -> B
     m = re.search(r"<ans>(.*?)<eoa>", response, re.IGNORECASE | re.DOTALL)
-    if m and letters_in(m.group(1)):
-        return letters_in(m.group(1)), "tag"
+    if m:
+        inner = re.match(r"\s*\(?([A-C](?:\s*(?:,|&|/|and)?\s*\(?[A-C])*)\)?(?![A-Za-z])", m.group(1))
+        if inner:
+            return letters_in(inner.group(1)), "tag"
 
     # Preprocessing step for Format #2 ~ #4
 

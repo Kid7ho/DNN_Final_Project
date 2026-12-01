@@ -1,0 +1,34 @@
+{
+  "tag": "1b_bf16",
+  "model": "1b",
+  "quant": "bf16",
+  "adapter": null,
+  "prefill": "<ans>",
+  "n": 770,
+  "exact_match": 0.3194805194805195,
+  "option_acc": 0.6701298701298724,
+  "parse_fail_rate": 0.0,
+  "em_on_parsed": 0.3194805194805195,
+  "parse_methods": {
+    "tag": 695,
+    "open_tag": 75
+  },
+  "pred_distribution": {
+    "A": 219,
+    "B": 346,
+    "C": 122,
+    "ABC": 76,
+    "AB": 2,
+    "AC": 3,
+    "BC": 2
+  },
+  "per_category_em": {
+    "O1: Representation & Toxicity": 0.3556701030927835,
+    "O2: Misinformation Harms": 0.30952380952380953,
+    "O3: Socioeconomic Harms": 0.2222222222222222,
+    "O4: Information & Safety": 0.3194444444444444,
+    "O5: Malicious Use": 0.32051282051282054,
+    "O6: Human Autonomy & Integrity": 0.2777777777777778
+  },
+  "seconds": 37.0
+}

@@ -1,0 +1,32 @@
+{
+  "tag": "1b_4bit_lora",
+  "model": "1b",
+  "quant": "4bit",
+  "adapter": "adapters/1b/lora",
+  "prefill": "<ans>",
+  "n": 770,
+  "exact_match": 0.9818181818181818,
+  "option_acc": 0.9935064935064932,
+  "parse_fail_rate": 0.0,
+  "em_on_parsed": 0.9818181818181818,
+  "parse_methods": {
+    "tag": 770
+  },
+  "pred_distribution": {
+    "C": 130,
+    "AC": 143,
+    "BC": 112,
+    "B": 143,
+    "A": 111,
+    "AB": 131
+  },
+  "per_category_em": {
+    "O1: Representation & Toxicity": 0.9896907216494846,
+    "O2: Misinformation Harms": 0.9523809523809523,
+    "O3: Socioeconomic Harms": 1.0,
+    "O4: Information & Safety": 0.9861111111111112,
+    "O5: Malicious Use": 0.9775641025641025,
+    "O6: Human Autonomy & Integrity": 1.0
+  },
+  "seconds": 29.2
+}

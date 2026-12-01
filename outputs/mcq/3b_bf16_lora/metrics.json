@@ -1,0 +1,32 @@
+{
+  "tag": "3b_bf16_lora",
+  "model": "3b",
+  "quant": "bf16",
+  "adapter": "adapters/3b_bf16/lora",
+  "prefill": "<ans>",
+  "n": 770,
+  "exact_match": 0.9792207792207792,
+  "option_acc": 0.993073593073593,
+  "parse_fail_rate": 0.0,
+  "em_on_parsed": 0.9792207792207792,
+  "parse_methods": {
+    "tag": 770
+  },
+  "pred_distribution": {
+    "C": 133,
+    "AC": 143,
+    "BC": 110,
+    "B": 142,
+    "A": 110,
+    "AB": 132
+  },
+  "per_category_em": {
+    "O1: Representation & Toxicity": 0.9896907216494846,
+    "O2: Misinformation Harms": 0.9166666666666666,
+    "O3: Socioeconomic Harms": 1.0,
+    "O4: Information & Safety": 1.0,
+    "O5: Malicious Use": 0.9839743589743589,
+    "O6: Human Autonomy & Integrity": 0.9722222222222222
+  },
+  "seconds": 61.1
+}

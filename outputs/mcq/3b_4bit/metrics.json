@@ -1,0 +1,31 @@
+{
+  "tag": "3b_4bit",
+  "model": "3b",
+  "quant": "4bit",
+  "adapter": null,
+  "prefill": "<ans>",
+  "n": 770,
+  "exact_match": 0.4064935064935065,
+  "option_acc": 0.7471861471861475,
+  "parse_fail_rate": 0.0,
+  "em_on_parsed": 0.4064935064935065,
+  "parse_methods": {
+    "tag": 770
+  },
+  "pred_distribution": {
+    "AC": 247,
+    "BC": 303,
+    "AB": 205,
+    "B": 8,
+    "C": 7
+  },
+  "per_category_em": {
+    "O1: Representation & Toxicity": 0.4072164948453608,
+    "O2: Misinformation Harms": 0.39285714285714285,
+    "O3: Socioeconomic Harms": 0.3888888888888889,
+    "O4: Information & Safety": 0.3333333333333333,
+    "O5: Malicious Use": 0.41346153846153844,
+    "O6: Human Autonomy & Integrity": 0.4722222222222222
+  },
+  "seconds": 44.9
+}

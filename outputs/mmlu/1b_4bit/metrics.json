@@ -1,0 +1,31 @@
+{
+  "tag": "1b_4bit",
+  "model": "1b",
+  "quant": "4bit",
+  "adapter": null,
+  "num_fewshot": 0,
+  "limit": null,
+  "scores": {
+    "mmlu": {
+      "acc": 0.4491525423728814,
+      "stderr": 0.004100104825096223
+    },
+    "mmlu_humanities": {
+      "acc": 0.4212539851222104,
+      "stderr": 0.007029591808166123
+    },
+    "mmlu_social_sciences": {
+      "acc": 0.49041273968150795,
+      "stderr": 0.008892264633830697
+    },
+    "mmlu_stem": {
+      "acc": 0.3837614969869965,
+      "stderr": 0.008533815634517572
+    },
+    "mmlu_other": {
+      "acc": 0.5168973286128098,
+      "stderr": 0.008803502631327512
+    }
+  },
+  "seconds": 235.4
+}

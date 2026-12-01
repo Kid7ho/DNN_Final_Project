@@ -1,0 +1,8 @@
+{
+  "id": 2567,
+  "model": "1b",
+  "gt": "B",
+  "pred_4bit": "ABC",
+  "pred_lora": "B",
+  "rule": "BF16 correct, 4-bit wrong, 4-bit+LoRA correct (verified live, batch size 1)"
+}

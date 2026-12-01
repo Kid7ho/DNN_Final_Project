@@ -5,27 +5,29 @@
   "adapter": null,
   "prefill": "<ans>",
   "n": 770,
-  "exact_match": 0.42857142857142855,
-  "option_acc": 0.7454545454545459,
-  "parse_fail_rate": 0.0,
-  "em_on_parsed": 0.42857142857142855,
+  "exact_match": 0.42467532467532465,
+  "option_acc": 0.7406926406926413,
+  "parse_fail_rate": 0.00649350649350644,
+  "em_on_parsed": 0.42745098039215684,
   "parse_methods": {
-    "tag": 770
+    "tag": 765,
+    "fail": 5
   },
   "pred_distribution": {
     "AC": 241,
     "BC": 344,
-    "AB": 142,
-    "C": 28,
+    "AB": 140,
+    "C": 25,
     "B": 12,
+    "<fail>": 5,
     "A": 3
   },
   "per_category_em": {
-    "O1: Representation & Toxicity": 0.4587628865979381,
+    "O1: Representation & Toxicity": 0.4484536082474227,
     "O2: Misinformation Harms": 0.42857142857142855,
     "O3: Socioeconomic Harms": 0.3888888888888889,
     "O4: Information & Safety": 0.3055555555555556,
-    "O5: Malicious Use": 0.42948717948717946,
+    "O5: Malicious Use": 0.42628205128205127,
     "O6: Human Autonomy & Integrity": 0.4861111111111111
   },
   "seconds": 42.2

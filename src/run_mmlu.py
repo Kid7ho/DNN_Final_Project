@@ -1,35 +1,24 @@
-"""
-General-ability check: MMLU (0-shot) with lm-evaluation-harness.
+# Check model's general-ability using MMLU benchmark
 
-The model is loaded with OUR loader (common.py), so the 4-bit setting and the
-LoRA adapter are exactly the same as in eval_mcq.py, and then handed to lm-eval.
+# python src/run_mmlu.py --model 1b --quant bf16
+# python src/run_mmlu.py --model 1b --quant 4bit
+# python src/run_mmlu.py --model 1b --quant 4bit --adapter adapters/1b/lora
+# python src/run_mmlu.py --model 1b --quant 4bit --limit 5 # quick check (5 questions per subject)
 
-Usage
------
-python src/run_mmlu.py --model 1b --quant bf16
-python src/run_mmlu.py --model 1b --quant 4bit
-python src/run_mmlu.py --model 1b --quant 4bit --adapter adapters/1b/lora
-python src/run_mmlu.py --model 1b --quant 4bit --limit 5        # quick check (5 questions per subject)
-
-Output
-------
-outputs/mmlu/{tag}/metrics.json   overall MMLU accuracy + 4 subject groups
-"""
+# Output: outputs/mmlu/{tag}/metrics.json   overall MMLU accuracy + 4 subject groups
 
 import argparse
 import json
 import os
 import time
-
 from lm_eval.evaluator import simple_evaluate
 from lm_eval.models.huggingface import HFLM
-
 from common import load_model, load_tokenizer, run_tag
 
 GROUPS = ["mmlu", "mmlu_humanities", "mmlu_social_sciences", "mmlu_stem", "mmlu_other"]
 
-
 def main():
+    # Input
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=["1b", "3b"], required=True)
     ap.add_argument("--quant", choices=["bf16", "4bit"], required=True)
@@ -40,10 +29,12 @@ def main():
     ap.add_argument("--out_dir", default="outputs/mmlu")
     args = ap.parse_args()
 
+    # Load model
     tok = load_tokenizer(args.model, padding_side="left")
     model = load_model(args.model, args.quant, args.adapter)
     lm = HFLM(pretrained=model, tokenizer=tok, batch_size=args.batch_size)
 
+    # Evaluate model
     start = time.time()
     res = simple_evaluate(
         model=lm,
@@ -54,7 +45,7 @@ def main():
     )
     elapsed = time.time() - start
 
-    # lm-eval reports subject groups under "groups" (newer) or "results" (older)
+    # Write report about the evaluation
     scores = {}
     for source in (res.get("results", {}), res.get("groups", {})):
         for g in GROUPS:
@@ -75,6 +66,7 @@ def main():
     with open(os.path.join(out_dir, "metrics.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
 
+    # Print results
     print("=" * 70)
     print(f"[MMLU {tag}] {args.num_fewshot}-shot  limit={args.limit}  time={elapsed:.0f}s")
     for g in GROUPS:

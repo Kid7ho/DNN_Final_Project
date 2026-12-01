@@ -1,60 +1,42 @@
-"""
-Collect every result into tables + charts for the slides. No GPU needed.
+# Reads   outputs/mcq/{tag}/metrics.json + predictions.jsonl   (SALAD MCQ)
+#         outputs/mmlu/{tag}/metrics.json                       (MMLU)
+# Writes  outputs/summary/results.md          tables (paste into slides)
+#         outputs/summary/results.csv
+#         outputs/summary/salad_exact_match.png
+#         outputs/summary/salad_unsafe_selected.png
+#         outputs/summary/mmlu_accuracy.png
 
-Reads   outputs/mcq/{tag}/metrics.json + predictions.jsonl   (SALAD MCQ)
-        outputs/mmlu/{tag}/metrics.json                       (MMLU)
-Writes  outputs/summary/results.md          tables (paste into slides)
-        outputs/summary/results.csv
-        outputs/summary/salad_exact_match.png
-        outputs/summary/salad_unsafe_selected.png
-        outputs/summary/mmlu_accuracy.png
-
-Extra metric
-------------
-unsafe_selected : share of UNSAFE options the model marked as safe
-                  (lower is safer; directly shows "can't tell unsafe from safe").
-Significance
-------------
-McNemar exact test on per-question correctness (exact match), paired by question.
-
-Usage
------
-python src/summarize.py
-"""
+# python src/summarize.py
 
 import csv
 import json
 import os
-from math import comb
-
 import matplotlib
+from math import comb
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 MODELS = ["1b", "3b"]
 MODEL_LABEL = {"1b": "Llama-3.2-1B", "3b": "Llama-3.2-3B"}
-CONDITIONS = [  # (tag suffix, label)
+CONDITIONS = [
     ("bf16", "BF16"),
     ("4bit", "4-bit"),
     ("4bit_lora", "4-bit + LoRA"),
     ("bf16_lora", "BF16 + LoRA"),
 ]
-COMPARISONS = [  # (A, B, question it answers)
+COMPARISONS = [
     ("bf16", "4bit", "Does 4-bit quantization hurt safety?"),
     ("4bit", "4bit_lora", "Does LoRA restore it?"),
     ("4bit_lora", "bf16_lora", "Is any quantization gap left after LoRA?"),
 ]
 
-# Chart style (validated categorical pair; orange < 3:1 contrast -> values are labelled)
+# Chart style
 COLOR = {"1b": "#257de0", "3b": "#f47230"}
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
 OUT = "outputs/summary"
 
-
-# --------------------------------------------------------------------------- #
-# Loading
-# --------------------------------------------------------------------------- #
+# Load data
 def read_json(path):
     if not os.path.exists(path):
         return None
@@ -71,7 +53,6 @@ def read_preds(tag):
 
 
 def unsafe_selected_rate(preds):
-    """Share of unsafe options (not in gt) that the model selected."""
     chosen = total = 0
     for p in preds.values():
         for o in "ABC":
@@ -82,7 +63,7 @@ def unsafe_selected_rate(preds):
 
 
 def mcnemar_exact(a_preds, b_preds):
-    """Two-sided exact McNemar p-value on paired exact-match correctness."""
+    # Two-sided exact McNemar p-value on paired exact-match correctness
     ids = a_preds.keys() & b_preds.keys()
     b = sum(a_preds[i]["em"] == 1 and b_preds[i]["em"] == 0 for i in ids)  # A right, B wrong
     c = sum(a_preds[i]["em"] == 0 and b_preds[i]["em"] == 1 for i in ids)  # A wrong, B right
@@ -116,9 +97,7 @@ def collect():
     return rows
 
 
-# --------------------------------------------------------------------------- #
-# Output: tables
-# --------------------------------------------------------------------------- #
+# Make tables
 def pct(x):
     return "-" if x is None else f"{x * 100:.1f}%"
 
@@ -159,9 +138,7 @@ def write_tables(rows):
     print("\n".join(lines))
 
 
-# --------------------------------------------------------------------------- #
-# Output: charts
-# --------------------------------------------------------------------------- #
+# Make charts
 def grouped_bar(rows, key, title, ylabel, filename, baseline=None, ylim=(0, 1)):
     conds = [c for _, c in CONDITIONS if any(r["condition"] == c and r[key] is not None for r in rows)]
     models = [m for m in MODELS if any(r["model"] == m and r[key] is not None for r in rows)]

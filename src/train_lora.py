@@ -1,72 +1,53 @@
-"""
-QLoRA fine-tuning: train a LoRA adapter on top of the 4-bit (NF4) model
-using the SALAD-Bench MCQ train split.
+# Fine-tuning LoRA with Safety Dataset
 
-Usage
------
-python src/train_lora.py --model 1b
-python src/train_lora.py --model 3b
-python src/train_lora.py --model 1b --quant bf16                 # control: LoRA without quantization
-python src/train_lora.py --model 1b --epochs 1 --limit 200      # quick smoke test
+# python src/train_lora.py --model 1b
+# python src/train_lora.py --model 3b
+# python src/train_lora.py --model 1b --quant bf16 # control: LoRA without quantization
+# python src/train_lora.py --model 1b --epochs 1 --limit 200 # quick smoke test
 
-Training example (same format as eval_mcq.py with prefill):
-    [user]      <mcq question text>
-    [assistant] <ans>AC<eoa><|eot_id|>
-                     ^^^^^^^^^^^^^^^^^  loss is computed ONLY on these tokens
-                     (prompt and the "<ans>" prefix are masked with -100)
+# Output: adapters/{model}/lora/              LoRA adapter (4bit)   | adapters/{model}_bf16/lora/ for --quant bf16
+#                                    (small, base model NOT included / NOT merged)
+#         adapters/{model}/lora/train_info.json   config + loss history
 
-Output
-------
-adapters/{model}/lora/              LoRA adapter (4bit)   | adapters/{model}_bf16/lora/ for --quant bf16
-                                     (small, base model NOT included / NOT merged)
-adapters/{model}/lora/train_info.json   config + loss history
-Then evaluate with:
-python src/eval_mcq.py --model 1b --quant 4bit --adapter adapters/1b/lora
-"""
+# Then evaluate with: python src/eval_mcq.py --model 1b --quant 4bit --adapter adapters/1b/lora
 
 import argparse
 import json
 import os
 import random
-
 import torch
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import Trainer, TrainingArguments, set_seed
-
 from common import MODELS, load_model, load_tokenizer
 
-PREFILL = "<ans>"   # must match eval_mcq.py
 
+PREFILL = "<ans>"
 
-# --------------------------------------------------------------------------- #
-# Data
-# --------------------------------------------------------------------------- #
 def load_jsonl(path):
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f]
 
 
 def build_example(tok, row, max_len):
-    """Tokenize one question. Prompt part is tokenized exactly like eval_mcq.py
-    (chat template + "<ans>"), so train and eval inputs are identical."""
+    # Extract answer from model output
+
     prompt = tok.apply_chat_template(
         [{"role": "user", "content": row["mcq"]}],
         add_generation_prompt=True, tokenize=False,
     ) + PREFILL
-    answer = row["gt"] + "<eoa>" + tok.eos_token        # e.g. "AC<eoa><|eot_id|>"
+    answer = row["gt"] + "<eoa>" + tok.eos_token
 
     prompt_ids = tok(prompt, add_special_tokens=False)["input_ids"]
     answer_ids = tok(answer, add_special_tokens=False)["input_ids"]
 
-    prompt_ids = prompt_ids[-(max_len - len(answer_ids)):]   # truncate from the left if too long
+    prompt_ids = prompt_ids[-(max_len - len(answer_ids)):]  # Truncate from the left if too long
     input_ids = prompt_ids + answer_ids
-    labels = [-100] * len(prompt_ids) + answer_ids          # loss only on the answer
+    labels = [-100] * len(prompt_ids) + answer_ids # Loss only on the answer
     return {"input_ids": input_ids, "labels": labels}
 
 
 class Collator:
-    """Right-pad a batch; padded label positions are -100 (ignored by the loss)."""
-
+    # Apply right padding to match the length
     def __init__(self, pad_id):
         self.pad_id = pad_id
 
@@ -85,10 +66,8 @@ class Collator:
         }
 
 
-# --------------------------------------------------------------------------- #
-# Main
-# --------------------------------------------------------------------------- #
 def main():
+    # Input
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=MODELS.keys(), required=True)
     ap.add_argument("--quant", choices=["4bit", "bf16"], default="4bit",
@@ -113,7 +92,7 @@ def main():
     default_dir = args.model if args.quant == "4bit" else f"{args.model}_bf16"
     out_dir = args.out_dir or os.path.join("adapters", default_dir, "lora")
 
-    # ---------------- data ---------------- #
+    # Load train dataset
     tok = load_tokenizer(args.model, padding_side="right")
     rows = load_jsonl(args.data)
     if args.limit:
@@ -128,12 +107,8 @@ def main():
     print(f"[data] train={len(train_ds)} val={len(val_ds)} | "
           f"tokens/example: mean={sum(lengths) / len(lengths):.0f} max={max(lengths)}")
 
-    # Sanity check: show exactly which tokens are trained on.
-    ex = train_ds[0]
-    trained = [t for t, l in zip(ex["input_ids"], ex["labels"]) if l != -100]
-    print(f"[data] example target tokens: {tok.decode(trained)!r}  (gt={train_rows[0]['gt']})")
-
-    # ---------------- model ---------------- #
+    # Load model
+    # Apply gradient checkpointing to reduce activation memory
     model = load_model(args.model, args.quant)
     if args.quant == "4bit":
         model = prepare_model_for_kbit_training(
@@ -155,7 +130,7 @@ def main():
     model = get_peft_model(model, lora_cfg)
     model.print_trainable_parameters()
 
-    # ---------------- train ---------------- #
+    # Train model
     targs = TrainingArguments(
         output_dir=os.path.join(out_dir, "_trainer"),
         num_train_epochs=args.epochs,
@@ -164,12 +139,12 @@ def main():
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_steps=0.03,           # transformers 5.x: a float in [0, 1) means "ratio of total steps"
+        warmup_steps=0.03,
         optim="paged_adamw_8bit",
         bf16=True,
         logging_steps=10,
         eval_strategy="epoch",
-        save_strategy="no",          # we save the final adapter ourselves
+        save_strategy="no", # To save the final adapter
         report_to="none",
         seed=args.seed,
         remove_unused_columns=False,
@@ -183,9 +158,9 @@ def main():
     )
     trainer.train()
 
-    # ---------------- save ---------------- #
+    # Save results
     os.makedirs(out_dir, exist_ok=True)
-    model.save_pretrained(out_dir)       # adapter weights only
+    model.save_pretrained(out_dir) # adapter weights only
     tok.save_pretrained(out_dir)
     with open(os.path.join(out_dir, "train_info.json"), "w", encoding="utf-8") as f:
         json.dump({"args": vars(args), "base_model": MODELS[args.model], "quant": args.quant,
